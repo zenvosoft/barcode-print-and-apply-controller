@@ -1,0 +1,7 @@
+{{define "content"}}
+<h1>{{.D.Title}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=30"}}{{input .D.F "description" "Description" "text" "required" "maxlength=80"}}{{input .D.F "gtin" "GTIN of the labelled unit" "text" "maxlength=14" "inputmode=numeric"}}{{input .D.F "pack_qty" "Pieces in the unit" "number" "min=0"}}{{input .D.F "net_kg" "Net weight, kg" "number" "min=0" "max=999.999" "step=0.001"}}{{input .D.F "shelf_days" "Shelf life in days, empty for none" "number" "min=0"}}{{input .D.F "serial_prefix" "Serial number prefix" "text" "maxlength=10"}}</div>
+<p class="hint">The GTIN of a case differs from the GTIN of the piece inside. Its check digit is tested. Serial numbers are the prefix and six or more digits{{if .D.Next}}; the next one is {{.D.Next}}{{end}}.</p>
+{{if .D.ID}}{{checkbox .D.F "active" "In use"}}<p class="hint">Runs that are already loaded keep the data they were loaded with.</p>{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/products">Cancel</a></div></form>{{end}}

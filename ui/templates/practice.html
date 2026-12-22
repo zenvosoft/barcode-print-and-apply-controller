@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>Practice printer</h1>
+<p>A printer without paper inside this application. Give a station the address below and try templates, runs and disturbances before you connect a real printer.</p>
+{{if .D.On}}<div class="grid two"><section class="card"><h2>State</h2><dl class="facts"><dt>Address</dt><dd>{{.D.Address}}, reachable from this computer only</dd><dt>Labels since the start</dt><dd>{{.D.Count}}</dd></dl></section>
+<section class="card"><h2>Disturbance</h2>{{if can $ "operator"}}<form method="post" action="/practice">{{csrf $}}{{checkbox .D.F "paper" "Out of labels"}}{{checkbox .D.F "ribbon" "Out of ribbon"}}{{checkbox .D.F "head" "Head open"}}{{checkbox .D.F "pause" "Paused"}}<button type="submit">Set</button></form>{{else}}<p class="hint">An operator can set disturbances.</p>{{end}}</section></div>
+<h2>Labels received, newest first</h2>
+<div class="gallery">{{range .D.Labels}}<figure class="card">{{template "drawing" .Label}}<figcaption class="hint">{{clock .At}}</figcaption></figure>{{else}}<p class="empty">No labels yet.</p>{{end}}</div>
+<p class="hint">Labels are kept in memory only and shown for the last twelve.</p>
+{{else}}<section class="card"><p class="empty">The practice printer is off. {{if can $ "supervisor"}}Give it a port in the <a href="/settings">settings</a>, for example 9101.{{else}}A labelling lead can turn it on in the settings.{{end}}</p></section>{{end}}{{end}}

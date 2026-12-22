@@ -1,0 +1,6 @@
+{{define "content"}}
+<h1>{{.D.Title}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "number" "Run number, empty for the next one" "text" "maxlength=20"}}{{choose .D.F "station_id" "Station" .D.Stations "required"}}{{choose .D.F "product_id" "Product" .D.Products "required"}}{{input .D.F "quantity" "Units to label" "number" "required" "min=1"}}{{input .D.F "lot" "Lot" "text" "required" "maxlength=20"}}{{input .D.F "produced" "Production date" "date" "required"}}{{input .D.F "expires" "Expiry date, empty to use the shelf life" "date"}}{{input .D.F "customer" "Customer" "text" "maxlength=60"}}{{input .D.F "order" "Customer order number" "text" "maxlength=30"}}</div>
+<p class="hint">The customer decides which label rule applies. Write the name as it is written in the rule.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form>{{end}}

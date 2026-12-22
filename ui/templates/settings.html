@@ -1,0 +1,10 @@
+{{define "content"}}
+<h1>Settings</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<fieldset><legend>SSCC numbers</legend><div class="form-grid">{{input .D.F "extension" "Extension digit" "text" "required" "maxlength=1"}}{{input .D.F "prefix" "GS1 company prefix" "text" "maxlength=12" "inputmode=numeric"}}{{input .D.F "next_sscc" "Next serial reference" "number" "required" "min=1"}}</div>
+<p class="hint">Your GS1 member organisation gives you the company prefix. SSCC = extension digit + prefix + serial reference filled up to 17 digits + check digit. If another system also makes SSCC numbers with this prefix, use a different extension digit here. Start above the last number used elsewhere.</p></fieldset>
+<fieldset><legend>Labels</legend><div class="form-grid">{{choose .D.F "date_format" "Readable dates" .D.Dates "required"}}{{input .D.F "min_module" "Narrowest bar, mm" "number" "min=0" "step=0.001"}}{{input .D.F "min_bar" "Lowest bar height, mm" "number" "min=0" "step=0.1"}}</div>
+<p class="hint">Templates below these limits get a warning. The right values depend on where the label is scanned: take them from the GS1 General Specifications or from your customer.</p>
+{{checkbox .D.F "four_eyes" "The author of a template cannot approve it"}}</fieldset>
+<fieldset><legend>Practice printer</legend>{{input .D.F "practice_port" "Port on this computer, empty for off" "number" "min=1024" "max=65535"}}</fieldset>
+<button type="submit">Save</button></form>{{end}}

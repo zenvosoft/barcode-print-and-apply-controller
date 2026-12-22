@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Products</h1>{{if can $ "supervisor"}}<div class="actions"><a class="button" href="/products/new">Add product</a><a class="button ghost" href="/products/import">Import</a></div>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Code, description or GTIN" aria-label="Search"><button type="submit">Filter</button></form>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Description</th><th>GTIN</th><th class="num">Pieces</th><th class="num">Net kg</th><th class="num">Shelf life, days</th><th></th></tr></thead><tbody>
+{{range .D.Products}}<tr><td>{{if can $ "supervisor"}}<a href="/products/{{.ID}}/edit">{{.Code}}</a>{{else}}{{.Code}}{{end}}</td><td>{{.Description}}</td><td>{{.GTIN}}</td><td class="num">{{.PackQty}}</td><td class="num">{{.NetKg}}</td><td class="num">{{if .ShelfDays}}{{.ShelfDays}}{{end}}</td><td>{{if not .Active}}{{badge "muted" "Not in use"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No products found.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}{{end}}

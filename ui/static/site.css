@@ -1,0 +1,40 @@
+/* Styles specific to the print and apply controller. */
+.steps{display:grid;gap:1px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));max-width:1000px;margin:0 auto 4rem;background:var(--line);border:1px solid var(--line)}
+.steps div{background:#fff;padding:1.25rem}
+.steps strong{display:block;color:var(--accent);font-size:1.15rem}
+.label{width:100%;max-width:560px;height:auto;border:1px solid #9aa5b0;border-radius:4px;display:block;background:#fff}
+.label .paper{fill:#fff}
+.label .ink{fill:#000}
+.label .white{fill:#fff}
+.label .frame{fill:none;stroke:#000}
+.label .other{stroke:#888;stroke-dasharray:8 6;stroke-width:2}
+.label text{font-family:"Arial Narrow",Arial,sans-serif;font-weight:600}
+.codes{list-style:none;margin:.75rem 0 0;padding:0;font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.notice{padding:.6rem .9rem;border-radius:8px;margin:.75rem 0;background:var(--warn-bg);color:var(--warn)}
+.board{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));margin-bottom:1rem}
+.board .card{margin:0;border-top:4px solid var(--line)}
+.board .card.good{border-top-color:var(--good)}
+.board .card.bad{border-top-color:var(--bad)}
+.board .card.warn{border-top-color:#d97706}
+.board p{margin:.5rem 0}
+.stopped,.stopcard{background:var(--bad-bg);color:var(--bad);border-radius:8px}
+.stopped{padding:.6rem .8rem}
+.stopcard{border:2px solid var(--bad)}
+.stopcard label,.stopcard .hint{color:var(--text)}
+.nowrap{white-space:nowrap}
+.red{color:var(--bad)}
+.progress{background:#e8ecf0;border-radius:6px;height:12px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--accent)}
+.grow{flex:1 1 220px}
+.gap{margin-top:1rem}
+input.scanbox{font-family:ui-monospace,Consolas,monospace!important;font-size:1.15rem!important}
+textarea.code{font-family:ui-monospace,Consolas,monospace;min-height:22rem;white-space:pre;overflow:auto}
+pre{background:#eef1f4;padding:1rem;border-radius:8px;overflow:auto;margin:0}
+details pre{margin-top:.75rem}
+summary{cursor:pointer;font-weight:600}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 1rem;padding:1rem}
+legend{font-weight:600;padding:0 .4rem}
+.history{margin:0;padding-left:1.1rem}
+.gallery{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.gallery figure{margin:0}
+.filters .field{margin:0}

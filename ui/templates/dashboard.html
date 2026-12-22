@@ -1,0 +1,19 @@
+{{define "content"}}
+<h1>Dashboard</h1>
+{{if or (not .D.Boards) (not .D.Rules)}}<section class="card"><h2>Start here</h2><ol><li>Enter your GS1 company prefix in the <a href="/settings">settings</a>.</li><li>Add a <a href="/stations">station</a> with its printer.</li><li>Add the <a href="/products">products</a> with their GTIN.</li><li>Make and approve a <a href="/templates">template</a>, and add the rule that uses it.</li><li>Plan a <a href="/runs">run</a>.</li></ol></section>{{end}}
+<div id="live" data-refresh="5">
+<div class="stats">
+<div class="stat"><strong>{{.D.Today.Good}}</strong><span>good units today</span></div>
+<div class="stat"><strong>{{if .D.Today.Reader}}{{pct .D.Today.ReadRate}}{{else}}–{{end}}</strong><span>read rate today, accepted / judged by the reader</span></div>
+<div class="stat"><strong>{{pct .D.Today.Waste}}</strong><span>labels wasted today</span></div>
+<div class="stat{{if .D.Open}} bad{{end}}"><strong>{{.D.Open}}</strong><span>labels to settle</span></div>
+<div class="stat{{if .D.Drafts}} warn{{end}}"><strong>{{.D.Drafts}}</strong><span><a href="/templates">templates to approve</a></span></div>
+</div>
+<div class="board">{{range .D.Boards}}<section class="card {{.Kind}}"><h2><a href="/stations/{{.Station.ID}}">{{.Station.Label}}</a> {{badge .Kind .State}}</h2>
+{{if .Station.StopID}}<p class="stopped"><strong>{{.Stop.Kind}}</strong>, {{ago .Stop.CreatedAt}}<br>{{.Stop.Detail}}</p>{{end}}
+{{if .Loaded}}<p><a href="/runs/{{.Run.ID}}">{{.Run.Number}}</a> {{.Run.Product.Label}}<br><span class="hint">Lot {{.Run.Lot}}{{if .Run.Customer}}, {{.Run.Customer}}{{end}}</span></p>
+<div class="progress"><span style="width:{{printf "%.0f" .Run.Percent}}%"></span></div>
+<p><strong>{{.Run.Count.Good}}</strong> of {{.Run.Quantity}} good, {{.Run.Count.Waiting}} on the way{{if .Run.Count.Rejected}}, <strong class="red">{{.Run.Count.Rejected}} rejected</strong>{{end}}{{if .Run.Count.Missing}}, <strong class="red">{{.Run.Count.Missing}} missing</strong>{{end}}</p>
+{{else}}<p class="hint">Nothing is loaded.</p>{{end}}
+{{if and .Station.Problem (not .Station.StopID)}}<p class="notice">{{.Station.Problem}}</p>{{end}}</section>{{end}}</div>
+</div>{{end}}

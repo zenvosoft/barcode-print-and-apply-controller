@@ -1,0 +1,14 @@
+{{define "content"}}
+<h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=20"}}{{input .D.F "name" "Name" "text" "maxlength=60"}}{{input .D.F "area" "Area" "text" "maxlength=40"}}</div>
+<fieldset><legend>Printer</legend>
+<div class="form-grid">{{choose .D.F "mode" "How labels leave the controller" .D.Modes "required"}}{{choose .D.F "dpi" "Resolution" .D.DPIs "required"}}{{input .D.F "host" "Printer address" "text" "maxlength=100"}}{{input .D.F "port" "Port" "number" "min=1" "max=65535"}}{{input .D.F "timeout_ms" "Time limit, ms" "number" "required" "min=100" "max=10000"}}</div>
+{{checkbox .D.F "check_status" "Ask the printer for paper, ribbon and head before each label (~HS)"}}
+<p class="hint">Turn the question off for a printer that does not answer ~HS. The controller then notices only a lost connection.</p></fieldset>
+<fieldset><legend>Reader after the applicator</legend>
+{{checkbox .D.F "verify" "A fixed reader checks every label"}}
+<div class="form-grid">{{input .D.F "max_no_read" "Stop after this many unreadable labels in a row" "number" "required" "min=1" "max=100"}}{{input .D.F "max_waiting" "Most labels between printer and reader" "number" "required" "min=1" "max=50"}}{{choose .D.F "min_grade" "Lowest print quality, if the reader reports grades" .D.Grades}}</div>
+<p class="hint">Count the units that fit between the printer and the reader. If more labels than this were printed and none was read, the station stops.</p></fieldset>
+{{if .D.ID}}{{checkbox .D.F "active" "In use"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{if .D.ID}}/stations/{{.D.ID}}{{else}}/stations{{end}}">Cancel</a></div></form>{{end}}

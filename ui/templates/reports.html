@@ -1,0 +1,11 @@
+{{define "content"}}
+<div class="page-head"><h1>Reports</h1><div class="actions">{{if .D.Export}}<a class="button ghost" href="{{.D.Export}}">Export stops</a>{{end}}<button class="ghost" type="button" data-print>Print</button></div></div>
+<form method="get" class="filters">{{input .D.F "from" "From" "date" "required"}}{{input .D.F "to" "To" "date" "required"}}<button type="submit">Show</button></form>
+{{formerror .D.F}}{{if .D.F.OK}}{{$t := .D.Report.Total}}
+<div class="stats"><div class="stat"><strong>{{$t.Good}}</strong><span>good units</span></div><div class="stat"><strong>{{if $t.Reader}}{{pct $t.ReadRate}}{{else}}–{{end}}</strong><span>read rate</span></div><div class="stat"><strong>{{pct $t.Waste}}</strong><span>labels wasted</span></div><div class="stat"><strong>{{$t.Stops}}</strong><span>stops, {{dur $t.Down}}</span></div></div>
+<p class="hint">Read rate = labels the fixed reader accepted at once ÷ labels it judged. Wasted = (void labels for units + first labels) ÷ labels printed. Labels count on the day they were made, stops on the day they began.</p>
+<h2>By station</h2>{{template "figures" .D.Report.Stations}}
+<h2>By product</h2>{{template "figures" .D.Report.Products}}
+<section class="card"><h2>Time stopped, by reason</h2>{{bars .D.Kinds}}</section>
+<h2>Stops</h2>{{template "stops" .D.Report.Stops}}{{end}}{{end}}
+{{define "figures"}}<div class="table-wrap"><table><thead><tr><th></th><th class="num">Printed</th><th class="num">Good</th><th class="num">Unreadable</th><th class="num">Wrong</th><th class="num">Missing</th><th class="num">Replacements</th><th class="num">Void</th><th class="num">First labels</th><th class="num">Read rate</th><th class="num">Wasted</th></tr></thead><tbody>{{range .}}<tr><td>{{.Name}}</td><td class="num">{{.Printed}}</td><td class="num">{{.Good}}</td><td class="num">{{.NoRead}}</td><td class="num">{{.Wrong}}</td><td class="num">{{.Missing}}</td><td class="num">{{.Replaced}}</td><td class="num">{{.Void}}</td><td class="num">{{.Samples}}</td><td class="num">{{if .Reader}}{{pct .ReadRate}}{{else}}–{{end}}</td><td class="num">{{pct .Waste}}</td></tr>{{else}}<tr><td colspan="11" class="empty">No labels in this period.</td></tr>{{end}}</tbody></table></div>{{end}}

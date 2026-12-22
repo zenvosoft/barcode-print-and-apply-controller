@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Labels</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Filter.Search}}" placeholder="Scan, SSCC, serial, unit or lot" aria-label="Search" autofocus>{{if .D.Filter.RunID}}<input type="hidden" name="run" value="{{.D.Filter.RunID}}">{{end}}<select name="status" aria-label="Status"><option value="">Any status</option>{{range .D.States}}<option value="{{.Value}}"{{if eq .Value $.D.Filter.Status}} selected{{end}}>{{.Label}}</option>{{end}}</select><button type="submit">Find</button></form>
+<div class="table-wrap"><table><thead><tr><th>Label</th><th>Run</th><th>Unit</th><th>Product</th><th>Lot</th><th>Station</th><th>Printed</th><th>Status</th><th>Remark</th></tr></thead><tbody>
+{{range .D.Labels}}<tr><td><a href="/labels/{{.ID}}">{{.Name}}</a></td><td><a href="/runs/{{.RunID}}">{{.Run.Number}}</a> <span class="hint">{{.Seq}}</span></td><td>{{.UnitRef}}</td><td>{{.Run.Copy.Code}}</td><td>{{.Run.Lot}}</td><td>{{.Station.Code}}</td><td>{{datetime .PrintedAt}}</td><td>{{template "labelstate" .Label}}</td><td>{{.Problem}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No labels found.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}{{end}}

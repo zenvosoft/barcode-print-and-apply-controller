@@ -1,0 +1,30 @@
+{{define "content"}}{{$s := .D.Station}}{{$r := .D.Run}}
+<div class="page-head"><h1>{{$s.Label}} {{badge .D.Kind .D.State}}</h1><div class="actions">
+{{if and (can $ "operator") (eq $s.Mode "tcp")}}<form method="post" action="/stations/{{$s.ID}}/check">{{csrf $}}<button class="ghost" type="submit">Check printer</button></form>{{end}}
+{{if can $ "supervisor"}}<a class="button ghost" href="/stations/{{$s.ID}}/edit">Edit</a>{{end}}</div></div>
+{{if $s.StopID}}<section class="card stopcard"><h2>Stopped: {{.D.Stop.Kind}}</h2><p>{{.D.Stop.Detail}}.<br><span class="hint">Since {{datetime .D.Stop.CreatedAt}}, {{ago .D.Stop.CreatedAt}}</span></p>
+{{if can $ "operator"}}<form method="post" action="/stations/{{$s.ID}}/restart" class="inline">{{csrf $}}<div class="field grow"><label for="action">What was found and done</label><input id="action" name="action" required maxlength="200"></div><button type="submit">Restart station</button></form>{{end}}
+{{if or (eq .D.Stop.Kind "Wrong label") (eq .D.Stop.Kind "Duplicate label")}}<p class="hint">A labelling lead has to restart after this. Check the units before and after the stop.</p>{{end}}</section>{{else if $s.Problem}}<p class="notice">{{$s.Problem}}</p>{{end}}
+
+{{if not .D.Loaded}}
+<h2>Planned for this station</h2>
+<div class="table-wrap"><table><thead><tr><th>Run</th><th>Product</th><th>Lot</th><th>Customer</th><th class="num">Quantity</th><th></th></tr></thead><tbody>{{range .D.Planned}}<tr><td><a href="/runs/{{.ID}}">{{.Number}}</a></td><td>{{.Product.Label}}</td><td>{{.Lot}}</td><td>{{.Customer}}</td><td class="num">{{.Quantity}}</td><td>{{if can $ "operator"}}<form method="post" action="/runs/{{.ID}}/load">{{csrf $}}<button type="submit">Load</button></form>{{end}}</td></tr>{{else}}<tr><td colspan="6" class="empty">No planned runs. {{if can $ "operator"}}<a href="/runs/new?station={{$s.ID}}">Plan a run</a>{{end}}</td></tr>{{end}}</tbody></table></div>
+{{else}}
+<section class="card"><dl class="facts"><dt>Run</dt><dd><a href="/runs/{{$r.ID}}">{{$r.Number}}</a></dd><dt>Product</dt><dd>{{$r.Product.Label}}</dd><dt>Lot</dt><dd>{{$r.Lot}}{{if not $r.Expires.IsZero}}, expires {{date $r.Expires}}{{end}}</dd>{{if $r.Customer}}<dt>Customer</dt><dd>{{$r.Customer}}</dd>{{end}}</dl></section>
+{{if eq $r.Status "setup"}}
+<div class="grid two">
+<section class="card"><h2>First label</h2>{{if .D.Picture}}{{template "picture" .D.Picture}}{{else}}<p class="empty">Not printed yet.</p>{{end}}</section>
+<section class="card"><h2>Release the line</h2>{{if can $ "operator"}}<ol><li>Print a first label.</li><li>Compare product, lot and dates with the goods and the order.</li><li>Scan its barcode with a hand scanner.</li></ol>
+{{if $s.StopID}}<p class="notice">Restart the station first.</p>{{else}}<form method="post" action="/stations/{{$s.ID}}/first">{{csrf $}}<button type="submit"{{if .D.Sample.ID}} class="ghost"{{end}}>{{if .D.Sample.ID}}Print another first label{{else}}Print first label{{end}}</button></form>
+{{if .D.Sample.ID}}<form method="post" action="/stations/{{$s.ID}}/release" class="gap">{{csrf $}}<div class="field"><label for="scan">Scan the first label</label><input id="scan" name="scan" class="scanbox" required maxlength="200" autofocus autocomplete="off"></div><button type="submit">Release</button></form>{{end}}
+<form method="post" action="/runs/{{$r.ID}}/unload" class="gap">{{csrf $}}<button class="ghost" type="submit">Unload run</button></form>{{end}}{{else}}<p class="hint">An operator has to check the first label.</p>{{end}}</section></div>
+{{else}}
+<div class="stats"><div class="stat good"><strong>{{$r.Count.Good}}</strong><span>of {{$r.Quantity}} good</span></div><div class="stat"><strong>{{$r.Count.Waiting}}</strong><span>between printer and reader{{if not .D.Oldest.IsZero}}, oldest {{ago .D.Oldest}}{{end}}</span></div><div class="stat{{if $r.Count.Rejected}} bad{{end}}"><strong>{{$r.Count.Rejected}}</strong><span>rejected</span></div><div class="stat{{if $r.Count.Missing}} warn{{end}}"><strong>{{$r.Count.Missing}}</strong><span>missing</span></div></div>
+{{if can $ "operator"}}{{if not $s.StopID}}<div class="grid two">
+<section class="card"><h2>Print for the next unit</h2><p class="hint">The line normally does this through the API.</p><form method="post" action="/stations/{{$s.ID}}/print" class="inline">{{csrf $}}<div class="field grow"><label for="ref">Unit number, optional</label><input id="ref" name="ref" maxlength="60" autocomplete="off"></div><button type="submit">Print</button></form></section>
+{{if $s.Verify}}<section class="card"><h2>Read the label on the unit</h2><p class="hint">Leave empty when the label cannot be read.</p><form method="post" action="/stations/{{$s.ID}}/scan" class="inline">{{csrf $}}<div class="field grow"><label for="scan">Scan</label><input id="scan" name="scan" class="scanbox" maxlength="200" autofocus autocomplete="off"></div><button type="submit">Check</button></form></section>{{end}}
+<section class="card"><h2>Stop the station</h2><form method="post" action="/stations/{{$s.ID}}/stop" class="inline">{{csrf $}}<div class="field grow"><label for="reason">Reason</label><input id="reason" name="reason" required maxlength="200"></div><button class="danger" type="submit">Stop</button></form></section></div>{{end}}{{end}}
+{{end}}
+<h2>Last labels</h2>
+<div class="table-wrap"><table><thead><tr><th>Position</th><th>Label</th><th>Unit</th><th>Status</th><th>Printed</th><th>Remark</th></tr></thead><tbody>{{range .D.Last}}<tr><td>{{.Seq}}</td><td><a href="/labels/{{.ID}}">{{.Name}}</a></td><td>{{.UnitRef}}</td><td>{{template "labelstate" .}}</td><td>{{clock .PrintedAt}}</td><td>{{.Problem}}</td></tr>{{else}}<tr><td colspan="6" class="empty">No labels yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}{{end}}

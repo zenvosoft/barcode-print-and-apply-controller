@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>{{.D.Title}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{if .D.Named}}{{input .D.F "name" "Name" "text" "required" "readonly"}}{{else}}{{input .D.F "name" "Name" "text" "required" "maxlength=40"}}{{end}}{{input .D.F "width_mm" "Width, mm" "number" "required" "min=10" "max=300" "step=0.1"}}{{input .D.F "height_mm" "Height, mm" "number" "required" "min=5" "max=600" "step=0.1"}}{{choose .D.F "dpi" "Printer resolution" .D.DPIs "required"}}{{input .D.F "change" "What is new" "text" "maxlength=200"}}</div>
+{{textarea .D.F "body" "ZPL" "required" "spellcheck=false" "class=code"}}
+<div class="actions"><button type="submit">Save draft</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form>
+<section class="card"><h2>Fields</h2><p class="hint">For a barcode use <code>^BCN,height,N,N,N,N</code> and <code>^FD{gs1:01,17,10}^FS</code>. The application adds start codes, FNC1 separators and check digits. Fields: 00 SSCC, 01 GTIN, 02 GTIN of contents, 10 lot, 11 produced, 13 packed, 15 best before, 17 expires, 21 serial, 37 count, 240 product code, 400 order, 3103 net weight.</p>
+<div class="table-wrap"><table><tbody>{{range .D.Fields}}<tr><td><code>{ {{- .Name -}} }</code></td><td>{{.Text}}</td></tr>{{end}}</tbody></table></div></section>{{end}}
